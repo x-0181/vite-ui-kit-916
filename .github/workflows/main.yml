@@ -7,12 +7,15 @@ on:
         description: 'Pilih Versi OS Environment'
         required: true
         type: choice
-        default: 'windows-2022'
+        default: 'windows-latest'
         options:
           - windows-latest
           - windows-2025
           - windows-2022
           - tiny11
+          - ubuntu-xfce
+          - ubuntu-lxqt
+          - ubuntu-mate
           - ubuntu-latest
           - ubuntu-24.04
           - ubuntu-22.04
@@ -21,9 +24,9 @@ on:
           - macos-15-intel
           - macos-latest
       customUsername:
-        description: 'Username Akses (Opsional - Default: Anonymous)'
+        description: 'Username Akses (Opsional - Default: thyocloud)'
         required: false
-        default: 'Anonymous'
+        default: 'thyocloud'
       customPassword:
         description: 'Password Kustom (Opsional - Kosongkan untuk Acak Otomatis)'
         required: false
@@ -31,18 +34,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ (github.event.inputs.osChoice || 'windows-2022') == 'tiny11' && 'ubuntu-22.04' || (github.event.inputs.osChoice || 'windows-2022') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'windows-latest') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'windows-latest') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'windows-latest') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'windows-latest') == 'ubuntu-mate') && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'windows-latest') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-latest', 'windows') }}
         shell: pwsh
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anonymous' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -75,14 +78,14 @@ jobs:
             exit 1
           }
 
-      - name: Menghubungkan ke ThyoCloud Service (Linux / Tiny11)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'ubuntu') || (github.event.inputs.osChoice || 'windows-2022') == 'tiny11' }}
+      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11)
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-latest', 'ubuntu') || (github.event.inputs.osChoice || 'windows-latest') == 'tiny11' }}
         shell: bash
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anonymous' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -107,13 +110,13 @@ jobs:
           fi
 
       - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2022', 'macos') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-latest', 'macos') }}
         shell: bash
         env:
-          USER: ${{ github.event.inputs.customUsername || 'Anonymous' }}
+          USER: ${{ github.event.inputs.customUsername || 'thyocloud' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2022' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
